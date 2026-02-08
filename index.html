@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" class="light" data-mantine-color-scheme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Lovart | AI Design Agent Canvas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="lovart-loading-container">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <div class="loading-logo">L</div>
+    </div>
+    <div class="loading-text">Lovart</div>
+  </div>
+
+  <!-- Main App -->
+  <div id="root" class="light">
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="header-left">
+        <div class="logo-area">
+          <svg class="logo-icon" viewBox="0 0 28 28" width="28" height="28">
+            <rect width="28" height="28" rx="6" fill="#0ca0eb"/>
+            <path d="M8 20V8h2.5v9.5H18V20H8z" fill="white"/>
+          </svg>
+          <span class="logo-text">Lovart</span>
+        </div>
+        <div class="header-divider"></div>
+        <div class="project-name" id="projectName">
+          <span class="project-name-text">Untitled Project</span>
+          <svg class="edit-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="history-controls">
+          <button class="header-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </button>
+          <button class="header-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="zoom-controls">
+          <button class="header-btn" id="zoomOutBtn" title="Zoom Out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+          <button class="header-btn" id="zoomInBtn" title="Zoom In">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="header-divider"></div>
+        <button class="header-btn" id="helpBtn" title="Help">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </button>
+        <button class="share-btn" id="shareBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          Share
+        </button>
+        <button class="export-btn" id="exportBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export
+        </button>
+        <div class="user-avatar" id="userAvatar">
+          <span>U</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      <!-- Left Sidebar Toolbar -->
+      <aside class="left-sidebar">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="select" title="Select (V)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="hand" title="Hand Tool (H)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 11V6a2 2 0 0 0-4 0v1M14 10V4a2 2 0 0 0-4 0v6M10 10.5V5a2 2 0 0 0-4 0v9"/>
+              <path d="M18 11a2 2 0 0 1 4 0v5a8 8 0 0 1-8 8h-2c-3.22 0-4.55-1.53-6-4L4.3 16.7a2 2 0 0 1 3.4-2.1l.3.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-tool="text" title="Text (T)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 7 4 4 20 4 20 7"/>
+              <line x1="9.5" y1="20" x2="14.5" y2="20"/>
+              <line x1="12" y1="4" x2="12" y2="20"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="shape" title="Shape (R)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="pen" title="Pen (P)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+              <path d="M2 2l7.586 7.586"/>
+              <circle cx="11" cy="11" r="2"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="image" title="Image Upload">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" data-tool="ai-generate" title="AI Generate" id="aiGenerateBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="touch-edit" title="Touch Edit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="tool-group bottom-tools">
+          <button class="tool-btn" data-tool="layers" title="Layers" id="layersBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="wall" title="Wall (Gallery)" id="wallBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/>
+              <rect x="14" y="3" width="7" height="7"/>
+              <rect x="14" y="14" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Canvas Area -->
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="canvas-area" id="canvasArea">
+          <div class="canvas-grid" id="canvasGrid"></div>
+
+          <!-- Empty state -->
+          <div class="canvas-empty-state" id="canvasEmptyState">
+            <div class="empty-icon">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#c1c5cc" stroke-width="1.5">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h3 class="empty-title">Start creating with AI</h3>
+            <p class="empty-subtitle">Describe what you want to design, or use the tools on the left to start building</p>
+            <div class="empty-suggestions">
+              <button class="suggestion-chip" data-prompt="Design a modern landing page for a SaaS product">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+                Landing Page
+              </button>
+              <button class="suggestion-chip" data-prompt="Create a brand identity with logo and color palette">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                Brand Identity
+              </button>
+              <button class="suggestion-chip" data-prompt="Design a mobile app UI for a fitness tracker">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/></svg>
+                Mobile App UI
+              </button>
+              <button class="suggestion-chip" data-prompt="Create social media post templates for Instagram">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/></svg>
+                Social Media
+              </button>
+              <button class="suggestion-chip" data-prompt="Design a presentation deck for a startup pitch">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                Presentation
+              </button>
+              <button class="suggestion-chip" data-prompt="Create a poster design for a music festival">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
+                Poster
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas objects container -->
+          <div class="canvas-objects" id="canvasObjects"></div>
+        </div>
+      </div>
+
+      <!-- Right Panel (Agent Chat) -->
+      <aside class="right-panel" id="rightPanel">
+        <div class="panel-header">
+          <div class="panel-tabs">
+            <button class="panel-tab active" data-tab="chat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Chat
+            </button>
+            <button class="panel-tab" data-tab="design">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              Design
+            </button>
+          </div>
+          <button class="panel-close-btn" id="panelCloseBtn" title="Close Panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Chat Tab Content -->
+        <div class="panel-content chat-content active" data-content="chat">
+          <!-- Mode Selector (Talk / Tab / Tune) -->
+          <div class="mode-selector">
+            <button class="mode-btn active" data-mode="talk">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Talk
+            </button>
+            <button class="mode-btn" data-mode="tab">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Tab
+            </button>
+            <button class="mode-btn" data-mode="tune">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="21" x2="4" y2="14"/>
+                <line x1="4" y1="10" x2="4" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12" y2="3"/>
+                <line x1="20" y1="21" x2="20" y2="16"/>
+                <line x1="20" y1="12" x2="20" y2="3"/>
+                <line x1="1" y1="14" x2="7" y2="14"/>
+                <line x1="9" y1="8" x2="15" y2="8"/>
+                <line x1="17" y1="16" x2="23" y2="16"/>
+              </svg>
+              Tune
+            </button>
+          </div>
+
+          <!-- Chat Messages -->
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-welcome">
+              <div class="welcome-avatar">
+                <svg width="32" height="32" viewBox="0 0 28 28">
+                  <rect width="28" height="28" rx="6" fill="#0ca0eb"/>
+                  <path d="M8 20V8h2.5v9.5H18V20H8z" fill="white"/>
+                </svg>
+              </div>
+              <div class="welcome-text">
+                <h4>Hi! I'm Lovart Agent</h4>
+                <p>I can help you design anything. Describe what you'd like to create, and I'll generate professional designs for you.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+              <div class="input-attachments">
+                <button class="attach-btn" title="Attach image">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </button>
+              </div>
+              <textarea class="chat-input" id="chatInput" placeholder="Describe what you want to design..." rows="1"></textarea>
+              <button class="send-btn" id="sendBtn" title="Send message">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+              </button>
+            </div>
+            <div class="chat-input-footer">
+              <span class="input-hint">Press Enter to send, Shift+Enter for new line</span>
+              <span class="model-selector" id="modelSelector">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                </svg>
+                Claude Sonnet 4.5
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Design Tab Content -->
+        <div class="panel-content design-content" data-content="design">
+          <div class="design-section">
+            <h4 class="section-title">Position</h4>
+            <div class="property-grid">
+              <div class="property-item">
+                <label>X</label>
+                <input type="number" value="0" class="prop-input" />
+              </div>
+              <div class="property-item">
+                <label>Y</label>
+                <input type="number" value="0" class="prop-input" />
+              </div>
+              <div class="property-item">
+                <label>W</label>
+                <input type="number" value="0" class="prop-input" />
+              </div>
+              <div class="property-item">
+                <label>H</label>
+                <input type="number" value="0" class="prop-input" />
+              </div>
+            </div>
+          </div>
+          <div class="design-section">
+            <h4 class="section-title">Fill</h4>
+            <div class="color-picker-row">
+              <div class="color-swatch" style="background: #ffffff;"></div>
+              <input type="text" value="#FFFFFF" class="color-input" />
+              <input type="number" value="100" class="opacity-input" min="0" max="100" />
+              <span class="opacity-label">%</span>
+            </div>
+          </div>
+          <div class="design-section">
+            <h4 class="section-title">Stroke</h4>
+            <div class="color-picker-row">
+              <div class="color-swatch" style="background: #000000;"></div>
+              <input type="text" value="#000000" class="color-input" />
+              <input type="number" value="1" class="stroke-width-input" min="0" />
+              <span class="opacity-label">px</span>
+            </div>
+          </div>
+          <div class="design-section">
+            <h4 class="section-title">Typography</h4>
+            <div class="typo-row">
+              <select class="font-select">
+                <option>Inter</option>
+                <option>Poppins</option>
+                <option>Roboto</option>
+                <option>Arial</option>
+              </select>
+            </div>
+            <div class="typo-row">
+              <select class="weight-select">
+                <option value="400">Regular</option>
+                <option value="500">Medium</option>
+                <option value="600">Semi Bold</option>
+                <option value="700">Bold</option>
+              </select>
+              <input type="number" value="16" class="size-input" min="1" />
+            </div>
+          </div>
+          <div class="design-section">
+            <h4 class="section-title">Effects</h4>
+            <button class="add-effect-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Effect
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Comment/Canvas Chat Bar -->
+    <div class="bottom-bar" id="bottomBar">
+      <button class="bottom-action-btn" id="commentBtn" title="Add Comment">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </button>
+      <button class="bottom-action-btn" id="presentBtn" title="Present">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+      </button>
+      <div class="bottom-spacer"></div>
+      <div class="mini-map" id="miniMap">
+        <div class="mini-map-viewport"></div>
+      </div>
+    </div>
+
+    <!-- Panel Toggle Button (when panel is closed) -->
+    <button class="panel-toggle-btn hidden" id="panelToggleBtn" title="Open Chat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </button>
+
+    <!-- Layers Panel (popup) -->
+    <div class="layers-panel hidden" id="layersPanel">
+      <div class="layers-header">
+        <h4>Layers</h4>
+        <button class="layers-close" id="layersClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="layers-list" id="layersList">
+        <div class="layer-empty">No layers yet</div>
+      </div>
+    </div>
+
+    <!-- Wall / Gallery Panel (popup) -->
+    <div class="wall-panel hidden" id="wallPanel">
+      <div class="wall-header">
+        <h4>Wall</h4>
+        <button class="wall-close" id="wallClose">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="wall-grid" id="wallGrid">
+        <div class="wall-empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c1c5cc" stroke-width="1.5">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <p>Your generations will appear here</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu hidden" id="contextMenu">
+      <button class="context-item" data-action="copy">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        Copy
+        <span class="shortcut">Ctrl+C</span>
+      </button>
+      <button class="context-item" data-action="paste">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+        </svg>
+        Paste
+        <span class="shortcut">Ctrl+V</span>
+      </button>
+      <div class="context-divider"></div>
+      <button class="context-item" data-action="duplicate">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        Duplicate
+        <span class="shortcut">Ctrl+D</span>
+      </button>
+      <button class="context-item danger" data-action="delete">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m5-3h4a1 1 0 0 1 1 1v1H9V4a1 1 0 0 1 1-1z"/>
+        </svg>
+        Delete
+        <span class="shortcut">Del</span>
+      </button>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay hidden" id="exportModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Export</h3>
+          <button class="modal-close" id="exportModalClose">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="export-formats">
+            <button class="export-format-btn active" data-format="png">
+              <div class="format-icon">PNG</div>
+              <span>PNG</span>
+            </button>
+            <button class="export-format-btn" data-format="jpg">
+              <div class="format-icon">JPG</div>
+              <span>JPG</span>
+            </button>
+            <button class="export-format-btn" data-format="svg">
+              <div class="format-icon">SVG</div>
+              <span>SVG</span>
+            </button>
+            <button class="export-format-btn" data-format="psd">
+              <div class="format-icon">PSD</div>
+              <span>PSD</span>
+            </button>
+          </div>
+          <div class="export-settings">
+            <div class="export-setting-row">
+              <label>Scale</label>
+              <select class="export-select">
+                <option value="1">1x</option>
+                <option value="2" selected>2x</option>
+                <option value="3">3x</option>
+              </select>
+            </div>
+            <div class="export-setting-row">
+              <label>Quality</label>
+              <input type="range" min="1" max="100" value="90" class="quality-slider" />
+              <span class="quality-value">90%</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn secondary" id="exportCancelBtn">Cancel</button>
+          <button class="modal-btn primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal-overlay hidden" id="shareModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Share Project</h3>
+          <button class="modal-close" id="shareModalClose">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="share-link-row">
+            <input type="text" class="share-link-input" value="https://lovart.ai/canvas?projectId=demo123" readonly />
+            <button class="copy-link-btn" id="copyLinkBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy
+            </button>
+          </div>
+          <div class="share-permissions">
+            <label class="permission-label">Anyone with the link</label>
+            <select class="permission-select">
+              <option value="view">Can view</option>
+              <option value="edit">Can edit</option>
+              <option value="comment">Can comment</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn secondary" id="shareCancelBtn">Cancel</button>
+          <button class="modal-btn primary">Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
